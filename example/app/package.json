@@ -13,7 +13,8 @@
   "dependencies": {
     "@kemypay/react-native": "file:../..",
     "react": "19.3.1",
-    "react-native": "0.89.1"
+    "react-native": "0.89.1",
+    "react-native-svg": "15.16.2"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

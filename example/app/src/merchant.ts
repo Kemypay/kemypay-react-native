@@ -3,6 +3,8 @@ import { MERCHANT_SERVER } from './config';
 /** What your server tells the app at startup (example/server: GET /api/config). */
 export interface ShopConfig {
   publishableKey: string;
+  /** Your shop's name, shown at the top of each screen. */
+  shopName: string;
   product: { name: string; description: string };
   /** Currency → price, always a decimal string set by the server. */
   prices: Record<string, string>;

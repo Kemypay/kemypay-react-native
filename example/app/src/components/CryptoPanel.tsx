@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, Share, Text, View } from 'react-native';
 import { KemyPayError, useKemyPay, type CryptoOptions, type CryptoPayment, type PaymentSession } from '@kemypay/react-native';
 import { Button, Chip } from './Button';
-import { styles, trimZeros } from '../styles';
+import { QrCode } from './QrCode';
+import { colors, styles, trimZeros } from '../styles';
 
 /** What the customer sees while the network confirms the transfer (session.payment.crypto.status). */
 const CRYPTO_STEPS: Record<string, string> = {
@@ -21,6 +22,7 @@ export function CryptoPanel({ clientSecret, session }: { clientSecret: string; s
   const [payment, setPayment] = useState<CryptoPayment | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,6 +45,7 @@ export function CryptoPanel({ clientSecret, session }: { clientSecret: string; s
     try {
       // Same choice = same payment. The customer can switch crypto until money arrives.
       setPayment(await kemypay.payWithCrypto(clientSecret, { currency, network }));
+      setPicking(false);
     } catch (e) {
       setError(explain(e));
     } finally {
@@ -53,17 +56,25 @@ export function CryptoPanel({ clientSecret, session }: { clientSecret: string; s
   if (!options && !error) return <ActivityIndicator />;
 
   const live = session.payment.crypto;
-  const moneyArrived = live && live.status !== 'created';
+  const moneyArrived = !!live && live.status !== 'created';
+  const showPicker = !moneyArrived && (!payment || picking);
+  const networkName = (code: string): string => options?.networks.find((n) => n.network === code)?.name ?? code;
 
   return (
-    <View style={styles.card}>
-      {options ? <Text style={styles.muted}>About {options.amount_usd} USD</Text> : null}
-
-      {!moneyArrived && options ? (
-        <View style={{ gap: 12 }}>
+    <View style={{ gap: 12 }}>
+      {showPicker && options ? (
+        <View style={styles.card}>
+          <View style={styles.between}>
+            <Text style={styles.subtitle}>Choose a network and a crypto</Text>
+            {payment ? (
+              <Pressable onPress={() => setPicking(false)} accessibilityRole="button">
+                <Text style={[styles.link, { paddingVertical: 0 }]}>Done</Text>
+              </Pressable>
+            ) : null}
+          </View>
           {options.networks.map((net) => (
-            <View key={net.network} style={{ gap: 6 }}>
-              <Text style={styles.subtitle}>{net.name}</Text>
+            <View key={net.network} style={{ gap: 8 }}>
+              <Text style={styles.label}>{net.name}</Text>
               <View style={styles.row}>
                 {net.cryptos.map((c) => (
                   <Chip
@@ -76,52 +87,95 @@ export function CryptoPanel({ clientSecret, session }: { clientSecret: string; s
               </View>
             </View>
           ))}
+          <Text style={[styles.muted, { fontSize: 13 }]}>About {options.amount_usd} USD. The network fee is added to the amount.</Text>
         </View>
       ) : null}
 
-      {payment ? <PaymentDetails payment={payment} /> : null}
-      {live ? <Text style={styles.text}>{CRYPTO_STEPS[live.status] ?? `Status: ${live.status}`}</Text> : null}
+      {payment ? (
+        <PaymentDetails
+          payment={payment}
+          networkName={networkName(payment.network)}
+          canChange={!moneyArrived && !picking}
+          onChange={() => setPicking(true)}
+          step={live ? (CRYPTO_STEPS[live.status] ?? `Status: ${live.status}`) : CRYPTO_STEPS.created}
+        />
+      ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
 
-function PaymentDetails({ payment }: { payment: CryptoPayment }): React.JSX.Element {
+function PaymentDetails(props: {
+  payment: CryptoPayment;
+  networkName: string;
+  canChange: boolean;
+  onChange: () => void;
+  step: string;
+}): React.JSX.Element {
+  const { payment } = props;
   const share = (): void => {
     Share.share({ message: payment.memo ? `${payment.address}\nMemo: ${payment.memo}` : payment.address }).catch(() => undefined);
   };
   return (
-    <View style={{ gap: 10 }}>
-      <Text style={styles.text}>Send exactly</Text>
-      <Text selectable style={styles.price}>
-        {trimZeros(payment.amount)} {payment.currency}
-      </Text>
-      <Text style={styles.muted}>
-        on {payment.network}, network fee of {trimZeros(payment.network_fee)} {payment.currency} included
-      </Text>
+    <View style={[styles.card, { gap: 14 }]}>
+      <View style={styles.between}>
+        <Text style={styles.subtitle}>
+          {payment.currency} <Text style={{ color: colors.muted, fontWeight: '500' }}>on {props.networkName}</Text>
+        </Text>
+        {props.canChange ? (
+          <Pressable onPress={props.onChange} accessibilityRole="button">
+            <Text style={[styles.link, { paddingVertical: 0 }]}>Change</Text>
+          </Pressable>
+        ) : null}
+      </View>
 
-      <Text style={styles.text}>To this address</Text>
-      <Text selectable style={styles.mono}>
-        {payment.address}
-      </Text>
+      <QrCode dataUri={payment.qr} />
+
+      <View style={{ gap: 4 }}>
+        <Text style={styles.label}>Send exactly</Text>
+        <Text selectable style={styles.price}>
+          {trimZeros(payment.amount)} <Text style={styles.priceUnit}>{payment.currency}</Text>
+        </Text>
+        <Text style={styles.muted}>
+          Network fee of {trimZeros(payment.network_fee)} {payment.currency} included
+        </Text>
+      </View>
+
+      <View style={{ gap: 6 }}>
+        <Text style={styles.label}>To this address</Text>
+        <View style={styles.copyBox}>
+          <Text selectable style={styles.mono}>
+            {payment.address}
+          </Text>
+        </View>
+      </View>
 
       {payment.memo ? (
         // REQUIRED when present: a transfer without the memo cannot be matched to the payment.
         <View style={styles.memo}>
-          <Text style={styles.subtitle}>Memo (required)</Text>
+          <Text style={[styles.subtitle, { color: colors.warning }]}>Memo (required)</Text>
           <Text selectable style={styles.mono}>
             {payment.memo}
           </Text>
         </View>
       ) : null}
 
+      <View style={styles.status}>
+        <View style={styles.statusDot} />
+        <Text style={[styles.text, { color: colors.accent, fontWeight: '600', flex: 1 }]}>{props.step}</Text>
+      </View>
+
       {payment.pay_uri ? <Button title="Open in my wallet" onPress={() => Linking.openURL(payment.pay_uri as string)} /> : null}
-      <Pressable onPress={share} accessibilityRole="button">
-        <Text style={styles.link}>Share the address</Text>
-      </Pressable>
-      <Text style={styles.muted}>Pay before {new Date(payment.expires_at).toLocaleTimeString()}.</Text>
+      <Button title="Share the address" variant="secondary" onPress={share} />
+      <Text style={[styles.muted, { textAlign: 'center', fontSize: 13 }]}>
+        Only send {payment.currency} on {props.networkName}. Pay before {formatTime(payment.expires_at)}.
+      </Text>
     </View>
   );
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 /** Turns an error into a message for the customer. Branch on `code`, never on `message`. */

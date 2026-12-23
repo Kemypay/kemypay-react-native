@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { merchant, type Checkout, type ShopConfig } from '../merchant';
-import { Button, Chip } from '../components/Button';
-import { styles } from '../styles';
+import { Brand, Button, Segmented } from '../components/Button';
+import { ProductArt } from '../components/ProductArt';
+import { colors, styles } from '../styles';
 
 export function ShopScreen({ config, onCheckout }: { config: ShopConfig; onCheckout: (c: Checkout) => void }): React.JSX.Element {
   const currencies = Object.keys(config.prices); // USD first: crypto works worldwide
@@ -25,21 +26,47 @@ export function ShopScreen({ config, onCheckout }: { config: ShopConfig; onCheck
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.title}>{config.product.name}</Text>
-      <Text style={styles.text}>{config.product.description}</Text>
-      <Text style={styles.price}>
-        {config.prices[currency]} {currency}
-      </Text>
+      <Brand name={config.shopName} />
+      <ProductArt />
 
-      <View style={styles.row}>
-        {currencies.map((c) => (
-          <Chip key={c} label={c} active={c === currency} onPress={() => setCurrency(c)} />
-        ))}
+      <View style={{ gap: 6 }}>
+        <Text style={styles.title}>{config.product.name}</Text>
+        <Text style={styles.muted}>{config.product.description}</Text>
       </View>
-      <Text style={styles.muted}>Pay in crypto from anywhere (USDT, USDC, BTC, ETH…) or by mobile money.</Text>
+
+      <View style={styles.between}>
+        <Text style={styles.price}>
+          {config.prices[currency]} <Text style={styles.priceUnit}>{currency}</Text>
+        </Text>
+        {currencies.length > 1 ? (
+          <View style={{ width: 150 }}>
+            <Segmented options={currencies.map((c) => ({ value: c, label: c }))} value={currency} onChange={setCurrency} />
+          </View>
+        ) : null}
+      </View>
+
+      <View style={[styles.card, { gap: 14 }]}>
+        <Text style={styles.label}>Ways to pay</Text>
+        <WayToPay title="Crypto, from anywhere" detail="USDT, USDC, BTC, ETH… from any wallet or exchange." />
+        <View style={styles.divider} />
+        <WayToPay title="Mobile money" detail="Approve on your phone, where mobile money is available." />
+      </View>
 
       <Button title="Buy now" onPress={buy} busy={busy} />
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      <Text style={[styles.muted, { textAlign: 'center', fontSize: 12 }]}>Payments secured by KemyPay</Text>
     </ScrollView>
+  );
+}
+
+function WayToPay({ title, detail }: { title: string; detail: string }): React.JSX.Element {
+  return (
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success, marginTop: 7 }} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.subtitle}>{title}</Text>
+        <Text style={styles.muted}>{detail}</Text>
+      </View>
+    </View>
   );
 }

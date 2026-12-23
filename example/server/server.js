@@ -3,7 +3,7 @@
 // The mobile app NEVER holds your secret key. It asks this server for a payment session, then pays it with the
 // publishable key and @kemypay/react-native.
 //
-//   GET  /api/config         publishable key + product shown by the app (the publishable key is public by design)
+//   GET  /api/config         publishable key, shop name and product shown by the app (the publishable key is public by design)
 //   POST /api/checkout       creates a payment session with your SECRET key. Optional JSON body: { "currency": "USD" | "XAF" }
 //   GET  /api/orders/:ref    order status, confirmed by the webhook and by the API (never by the app)
 //   POST /webhooks/kemypay   receives and verifies KemyPay webhooks
@@ -20,7 +20,8 @@ const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 
 // What this demo shop sells. The PRICE IS SET HERE, ON THE SERVER: the app only picks the currency, never the amount.
 // Amounts are always strings, in the currency's unit.
-const PRODUCT = { name: 'Premium T-shirt', description: 'Organic cotton, unisex.' };
+const SHOP_NAME = 'Acme Shop';
+const PRODUCT = { name: 'Premium T-shirt', description: 'Heavyweight organic cotton, relaxed fit, unisex.' };
 const PRICES = { USD: '9.00', XAF: '5000' }; // USD first: crypto works worldwide; XAF also offers mobile money
 
 if (!SECRET_KEY.startsWith('sk_test_')) {
@@ -164,7 +165,7 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && url.pathname === '/api/config') {
       // The publishable key is public by design: alone, it can only read or pay a session your server created.
-      return sendJson(res, 200, { publishableKey: PUBLISHABLE_KEY, product: PRODUCT, prices: PRICES });
+      return sendJson(res, 200, { publishableKey: PUBLISHABLE_KEY, shopName: SHOP_NAME, product: PRODUCT, prices: PRICES });
     }
     if (req.method === 'POST' && url.pathname === '/api/checkout') {
       const raw = (await readBody(req)).toString('utf8').trim();

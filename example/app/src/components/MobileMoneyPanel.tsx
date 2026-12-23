@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { KemyPayError, useKemyPay, type PaymentSession } from '@kemypay/react-native';
 import { Button, Chip } from './Button';
-import { styles } from '../styles';
+import { colors, formatAmount, styles } from '../styles';
 
 export function MobileMoneyPanel({ clientSecret, session }: { clientSecret: string; session: PaymentSession }): React.JSX.Element {
   const kemypay = useKemyPay();
@@ -41,16 +41,22 @@ export function MobileMoneyPanel({ clientSecret, session }: { clientSecret: stri
   };
 
   return (
-    <View style={styles.card}>
-      <View style={styles.row}>
-        {countries.map((c) => (
-          <Chip key={c.code} label={c.name} active={c.code === country.code} onPress={() => setCountryCode(c.code)} />
-        ))}
+    <View style={[styles.card, { gap: 14 }]}>
+      <View style={{ gap: 8 }}>
+        <Text style={styles.label}>Country</Text>
+        <View style={styles.row}>
+          {countries.map((c) => (
+            <Chip key={c.code} label={c.name} active={c.code === country.code} onPress={() => setCountryCode(c.code)} />
+          ))}
+        </View>
       </View>
-      <View style={styles.row}>
-        {country.operators.map((o) => (
-          <Chip key={o.code} label={o.name} active={o.code === operator.code} onPress={() => setOperatorCode(o.code)} />
-        ))}
+      <View style={{ gap: 8 }}>
+        <Text style={styles.label}>Operator</Text>
+        <View style={styles.row}>
+          {country.operators.map((o) => (
+            <Chip key={o.code} label={o.name} active={o.code === operator.code} onPress={() => setOperatorCode(o.code)} />
+          ))}
+        </View>
       </View>
       {operator.total ? (
         <Text style={styles.muted}>
@@ -58,33 +64,48 @@ export function MobileMoneyPanel({ clientSecret, session }: { clientSecret: stri
         </Text>
       ) : null}
 
-      <View style={[styles.row, { alignItems: 'center', flexWrap: 'nowrap' }]}>
-        <Text style={styles.text}>+{country.dial_code}</Text>
-        <TextInput
-          style={styles.input}
-          value={phone}
-          onChangeText={setPhone}
-          placeholder="Mobile money number"
-          keyboardType="phone-pad"
-          textContentType="telephoneNumber"
-          autoComplete="tel"
-          editable={!waiting}
-        />
+      <View style={{ gap: 8 }}>
+        <Text style={styles.label}>Mobile money number</Text>
+        <View style={[styles.field, waiting ? { backgroundColor: colors.soft } : null]}>
+          <Text style={styles.fieldPrefix}>+{country.dial_code}</Text>
+          <TextInput
+            style={styles.input}
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="Phone number"
+            placeholderTextColor={colors.faint}
+            keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            autoComplete="tel"
+            editable={!waiting}
+          />
+        </View>
       </View>
 
       {waiting ? (
-        <View style={styles.notice}>
-          <Text style={styles.subtitle}>Approve the payment on your phone</Text>
-          <Text style={styles.muted}>Enter your PIN in the message from {operator.name}. This screen updates by itself.</Text>
+        <View style={[styles.notice, { flexDirection: 'row', gap: 12, alignItems: 'center' }]}>
+          <ActivityIndicator color={colors.accent} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.subtitle}>Approve the payment on your phone</Text>
+            <Text style={styles.muted}>Enter your PIN in the message from {operator.name}. This screen updates by itself.</Text>
+          </View>
         </View>
       ) : (
-        <Button title={payment.status === 'failed' ? 'Try again' : 'Pay'} onPress={pay} busy={busy} disabled={phone.trim() === ''} />
+        <Button
+          title={payment.status === 'failed' ? 'Try again' : `Pay ${formatAmount(session.amount, session.currency)} ${session.currency}`}
+          onPress={pay}
+          busy={busy}
+          disabled={phone.trim() === ''}
+        />
       )}
 
       {payment.method === 'mobile_money' && payment.status === 'failed' && payment.failure_reason ? (
         <Text style={styles.error}>{payment.failure_reason}</Text>
       ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {waiting ? null : (
+        <Text style={[styles.muted, { textAlign: 'center', fontSize: 13 }]}>You confirm the payment on your phone with your PIN.</Text>
+      )}
     </View>
   );
 }
