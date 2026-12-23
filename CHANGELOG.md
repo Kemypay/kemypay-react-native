@@ -3,7 +3,7 @@
 All notable changes to `@kemypay/react-native` are documented here. This project follows
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.1.1 — 2026-12-23
 
 Documentation and example only: no change to the library.
 
@@ -15,7 +15,6 @@ Documentation and example only: no change to the library.
   order summary. The example server also sends the shop name.
 
 ## 0.1.0 — 2026-12-23
-
 First version.
 
 - `KemyPay(publishableKey, options)`: `retrieveSession`, `getCryptoOptions`, `payWithCrypto`, `payWithMobileMoney`,

@@ -1,6 +1,6 @@
 {
   "name": "@kemypay/react-native",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "KemyPay for React Native: get paid in crypto worldwide (USDT, USDC, BTC, ETH…) and by mobile money, from your mobile app, with a publishable key. No native module, typed, React hooks included.",
   "keywords": [
     "kemypay",
