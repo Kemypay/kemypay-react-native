@@ -1,0 +1,28 @@
+{
+  "name": "kemypay-react-native-example",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A one-product shop paid in crypto (worldwide) or by mobile money with @kemypay/react-native.",
+  "license": "MIT",
+  "scripts": {
+    "start": "react-native start",
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kemypay/react-native": "file:../..",
+    "react": "19.3.1",
+    "react-native": "0.89.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@react-native/typescript-config": "0.89.1",
+    "@types/react": "^19.1.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "kemypay-react-native-example-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Server side of the KemyPay React Native example: creates payment sessions with the secret key, verifies webhooks.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  }
+}
