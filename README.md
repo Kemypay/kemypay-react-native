@@ -50,7 +50,7 @@ any wallet or exchange; you get the exact amount to ask (network fee included), 
 needs one, a QR code and a live status. The pairs open for a session come from `getCryptoOptions()`.
 
 **Mobile money, where that is how people pay.** The customer types their number and approves on their phone with their
-PIN. Today: 12 countries, 23 operators.
+PIN. Today: 12 countries, 24 operators.
 
 | Country | Operators |
 |---|---|
@@ -59,7 +59,7 @@ PIN. Today: 12 countries, 23 operators.
 | Congo - Brazzaville | Airtel, MTN |
 | Congo - Kinshasa | Airtel, Orange, Vodacom M-Pesa |
 | Côte d'Ivoire | MTN, Orange |
-| Gabon | Airtel |
+| Gabon | Airtel, Moov |
 | Kenya | M-Pesa (Safaricom) |
 | Rwanda | Airtel, MTN |
 | Senegal | Free, Orange |
